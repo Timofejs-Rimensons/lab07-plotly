@@ -80,6 +80,10 @@ def area_chart():
         showlegend=False,
         margin=dict(l=40, r=100, t=20, b=40),
     )
+    
+    fig.update_layout(
+        title="Changes per Country (2004-2022)"
+    )
 
     return fig
 
@@ -235,13 +239,113 @@ def sankey_chart():
         yaxis=dict(visible=False, autorange="reversed"),
         margin=dict(l=60, r=60, t=30, b=60),
     )
+    
+    fig.update_layout(
+        title="Changes per Country (2004-2022)"
+    )
 
+    return fig
+
+def dumbell_chart():
+    year_colors = {
+        2004: "#1e2a4a",
+        2022: "#e8513a",
+    }
+    
+    year_start = df["year"].iloc[0]
+    year_end = df["year"].iloc[-1]
+
+    values_start = {c: df.loc[df["year"] == year_start, c].iloc[0] for c in countries}
+    values_end = {c: df.loc[df["year"] == year_end, c].iloc[0] for c in countries}
+
+    fig = go.Figure()
+    
+    for country in countries:
+        fig.add_trace(go.Scatter(
+            y=[values_start[country], values_end[country]],
+            x=[country, country],
+            mode="lines",
+            line=dict(color="gray", width=3),
+            showlegend=False
+        ))
+        
+        fig.add_trace(go.Scatter(
+            y=[values_start[country]],
+            x=[country],
+            mode="markers",
+            marker=dict(
+                size=16,
+                color=year_colors[2004],
+                line=dict(width=1, color="white")
+            ),
+            showlegend=False
+        ))
+        
+        fig.add_trace(go.Scatter(
+            y=[values_end[country]],
+            x=[country],
+            mode="markers",
+            marker=dict(
+                size=16,
+                color=year_colors[2022],
+                line=dict(width=1, color="white")
+            ),
+            showlegend=False
+        ))
+
+    for year, color in year_colors.items():
+        fig.add_trace(go.Scatter(
+            x=[None],
+            y=[None],
+            mode="markers",
+            marker=dict(size=10, color=color),
+            name=str(year),
+            showlegend=True,
+        ))
+    
+    fig.update_layout(
+        title="Changes per Country (2004-2022)"
+    )
+        
+    return fig
+
+def slope_chart():
+    
+    year_start = df["year"].iloc[0]
+    year_end = df["year"].iloc[-1]
+
+    values_start = {c: df.loc[df["year"] == year_start, c].iloc[0] for c in countries}
+    values_end = {c: df.loc[df["year"] == year_end, c].iloc[0] for c in countries}
+
+    fig = go.Figure()
+    
+    for country in countries:
+        fig.add_trace(go.Scatter(
+            y=[values_start[country], values_end[country]],
+            x=[year_start, year_end],
+            mode="lines+markers",
+            line=dict(color=color_map[country]["base"], width=3),
+            marker=dict(
+                size=16,
+                color=color_map[country]["base"],
+                line=dict(width=1, color="white")
+            ),
+            name=country,
+            showlegend=True,
+        ))
+    
+    fig.update_layout(
+        title="Changes per Country (2004-2022)"
+    )
+        
     return fig
         
 CHARTS = {
     "Area Chart": area_chart,
     "Change Scatter Chart": change_scatter_chart,
-    "Sankey Chart": sankey_chart
+    "Sankey Chart": sankey_chart,
+    "Dumbell Chart": dumbell_chart,
+    "Slope Chart": slope_chart
 }
 
 def update_plot(chart_name):
